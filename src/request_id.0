@@ -1,0 +1,120 @@
+// std.crypto.randomId32 は 32bit しかなく約 7.7 万件で衝突確率が 50% に達するため、128bit の UUID v4 にする
+const REQUEST_ID_LEN: usize = 36
+
+pub fn request_id_len() -> usize {
+    return REQUEST_ID_LEN
+}
+
+pub fn request_id_new(buffer: MutSpan<u8>) -> usize raises {
+    let w0: u32 = std.crypto.secureRandomU32()
+    let w1: u32 = std.crypto.secureRandomU32()
+    let w2: u32 = std.crypto.secureRandomU32()
+    let w3: u32 = std.crypto.secureRandomU32()
+    // ランタイムは /dev/urandom を読めないとエラーにせず 0 を返すため、全部 0 なら失敗とみなす
+    if w0 == 0 && w1 == 0 && w2 == 0 && w3 == 0 {
+        raise EntropyUnavailable
+    }
+    return check request_id_format(buffer, w0, w1, w2, w3)
+}
+
+pub fn request_id_format(buffer: MutSpan<u8>, w0: u32, w1: u32, w2: u32, w3: u32) -> usize raises {
+    if std.mem.len(buffer) < REQUEST_ID_LEN {
+        raise BufferFull
+    }
+    // RFC 9562: version 4 は 7 バイト目の上位 4bit、variant は 9 バイト目の上位 2bit
+    let versioned_w1: u32 = (w1 / 65536) * 65536 + 16384 + (w1 % 4096)
+    let variant_w2: u32 = 2147483648 + (w2 % 1073741824)
+
+    write_hex_u32(buffer, 0, w0)
+    buffer[8] = 45
+    write_hex_u16(buffer, 9, versioned_w1 / 65536)
+    buffer[13] = 45
+    write_hex_u16(buffer, 14, versioned_w1 % 65536)
+    buffer[18] = 45
+    write_hex_u16(buffer, 19, variant_w2 / 65536)
+    buffer[23] = 45
+    write_hex_u16(buffer, 24, variant_w2 % 65536)
+    write_hex_u32(buffer, 28, w3)
+    return REQUEST_ID_LEN
+}
+
+fn write_hex_u32(buffer: MutSpan<u8>, offset: usize, value: u32) -> Void {
+    write_hex_u16(buffer, offset, value / 65536)
+    write_hex_u16(buffer, offset + 4, value % 65536)
+}
+
+fn write_hex_u16(buffer: MutSpan<u8>, offset: usize, value: u32) -> Void {
+    var place: u32 = 4096
+    var index: usize = 0
+    while index < 4 {
+        let digit: u32 = (value / place) % 16
+        if digit < 10 {
+            buffer[offset + index] = (48 + digit) as u8
+        } else {
+            buffer[offset + index] = (87 + digit) as u8
+        }
+        place = place / 16
+        index = index + 1
+    }
+}
+
+// Heroku の上限に合わせる。値は応答ヘッダーやログにそのまま載るため、長さと文字を絞る
+const REQUEST_ID_HEADER_MAX: usize = 200
+
+pub fn request_id_header_max() -> usize {
+    return REQUEST_ID_HEADER_MAX
+}
+
+// Rails のように不正な文字を削ると、別々の ID が同じ値に潰れうるため、削らずに丸ごと捨てる
+pub fn request_id_is_acceptable(value: Span<u8>) -> Bool {
+    let len: usize = std.mem.len(value)
+    if len == 0 || len > REQUEST_ID_HEADER_MAX {
+        return false
+    }
+    var index: usize = 0
+    while index < len {
+        if !is_request_id_byte(value[index]) {
+            return false
+        }
+        index = index + 1
+    }
+    return true
+}
+
+// 受け入れられる X-Request-ID がなければ 0 を返す
+pub fn request_id_from_request(request: Span<u8>, buffer: MutSpan<u8>) -> usize raises {
+    let header: Maybe<Span<u8>> = std.http.requestHeader(request, "x-request-id")
+    if !header.has {
+        return 0
+    }
+    if !request_id_is_acceptable(header.value) {
+        return 0
+    }
+    let len: usize = std.mem.len(header.value)
+    if std.mem.len(buffer) < len {
+        raise BufferFull
+    }
+    var index: usize = 0
+    while index < len {
+        buffer[index] = header.value[index]
+        index = index + 1
+    }
+    return len
+}
+
+pub fn request_id_resolve(request: Span<u8>, buffer: MutSpan<u8>) -> usize raises {
+    let inherited: usize = check request_id_from_request(request, buffer)
+    if inherited > 0 {
+        return inherited
+    }
+    return check request_id_new(buffer)
+}
+
+// Heroku（英数字と + / = -）と Rails（英数字と _ - @）が受け入れる文字の和集合
+fn is_request_id_byte(byte: u8) -> Bool {
+    let is_digit: Bool = byte >= 48 && byte <= 57
+    let is_upper: Bool = byte >= 65 && byte <= 90
+    let is_lower: Bool = byte >= 97 && byte <= 122
+    let is_symbol: Bool = byte == 43 || byte == 47 || byte == 61 || byte == 45 || byte == 95 || byte == 64
+    return is_digit || is_upper || is_lower || is_symbol
+}

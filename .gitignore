@@ -1,1 +1,4 @@
 .zero/
+# tests/random-check.sh が src/ から毎回コピーして作る
+tests/random-check/src/request_id.0
+tests/random-check/zero.graph

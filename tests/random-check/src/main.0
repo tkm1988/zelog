@@ -1,0 +1,20 @@
+use request_id
+
+pub fn main(world: World) -> Void raises {
+    var first: [36]u8 = [0_u8; 36]
+    var second: [36]u8 = [0_u8; 36]
+    let first_len: usize = check request_id_new(first)
+    let second_len: usize = check request_id_new(second)
+    check world.out.write(first[..first_len])
+    check world.out.write("\n")
+    check world.out.write(second[..second_len])
+    check world.out.write("\n")
+
+    var resolved: [200]u8 = [0_u8; 200]
+    var resolved_len: usize = check request_id_resolve("GET / HTTP/1.1\r\nX-Request-Id: up-123\r\n\r\n", resolved)
+    check world.out.write(resolved[..resolved_len])
+    check world.out.write("\n")
+    resolved_len = check request_id_resolve("GET / HTTP/1.1\r\nX-Request-Id: bad id\r\n\r\n", resolved)
+    check world.out.write(resolved[..resolved_len])
+    check world.out.write("\n")
+}

@@ -1,2 +1,23 @@
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200,"min":-9223372036854775808,"quote":"say \"hi\"\n"}
 buffer full raised
+01234567-89ab-4def-bedc-ba9876543210
+ffffffff-ffff-4fff-bfff-ffffffffffff
+00000000-0000-4000-8000-000000000000
+request id buffer full raised
+uuid: accepted
+heroku and rails symbols: accepted
+1 char: accepted
+empty: rejected
+200 chars: accepted
+201 chars: rejected
+space: rejected
+quote: rejected
+newline: rejected
+semicolon: rejected
+angle bracket: rejected
+inherited: up-123
+inherited: spaced-456
+inherited: 
+inherited: 
+inherited: 
+inherit buffer full raised
