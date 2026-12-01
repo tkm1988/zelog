@@ -1,0 +1,20 @@
+# mise.toml (zero, lefthook, actionlint, shellcheck, node) is not covered and is updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Waits before proposing a fresh release, so a compromised or broken one has time to be noticed.
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      linters:
+        patterns: ["*"]
