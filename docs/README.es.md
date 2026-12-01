@@ -10,6 +10,7 @@ Con zelog puedes poner en una sola línea el ID de la solicitud, el código de e
 
 ## Ejemplo de salida
 
+<!-- prettier-ignore -->
 ```json
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
 ```
@@ -37,14 +38,14 @@ pub fn main(world: World) -> Void raises {
 
 ## API
 
-| Función | Descripción |
-| --- | --- |
-| `log_open(buffer, level, unix_seconds, message)` | Abre el objeto JSON y escribe `time`, `level` y `msg` |
-| `log_str(buffer, offset, key, value)` | Añade un campo de texto |
-| `log_int(buffer, offset, key, value)` | Añade un campo entero (`i64`) |
-| `log_close(buffer, offset)` | Cierra el objeto JSON y añade un salto de línea |
-| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | Valores de nivel |
-| `log_enabled(minimum, level)` | Devuelve `true` si `level` es igual o superior a `minimum` |
+| Función                                                     | Descripción                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------- |
+| `log_open(buffer, level, unix_seconds, message)`            | Abre el objeto JSON y escribe `time`, `level` y `msg`      |
+| `log_str(buffer, offset, key, value)`                       | Añade un campo de texto                                    |
+| `log_int(buffer, offset, key, value)`                       | Añade un campo entero (`i64`)                              |
+| `log_close(buffer, offset)`                                 | Cierra el objeto JSON y añade un salto de línea            |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | Valores de nivel                                           |
+| `log_enabled(minimum, level)`                               | Devuelve `true` si `level` es igual o superior a `minimum` |
 
 ## IDs de solicitud
 
@@ -60,15 +61,15 @@ let id_len: usize = check request_id_new(id_storage)
 at = check log_str(storage, at, "request_id", id_storage[..id_len])
 ```
 
-| Función | Descripción |
-| --- | --- |
-| `request_id_new(buffer)` | Escribe un UUID v4 con números aleatorios del sistema operativo y devuelve su longitud (36) |
-| `request_id_format(buffer, w0, w1, w2, w3)` | Escribe un UUID v4 a partir de cuatro valores `u32` |
-| `request_id_len()` | Longitud de un UUID (36) |
-| `request_id_from_request(request, buffer)` | Escribe un `X-Request-ID` aceptable y devuelve su longitud, o 0 si no hay ninguno |
-| `request_id_resolve(request, buffer)` | Reutiliza `X-Request-ID` si es aceptable; si no, crea un UUID v4 |
-| `request_id_is_acceptable(value)` | Devuelve `true` si el valor se puede reutilizar |
-| `request_id_header_max()` | Longitud máxima que se puede reutilizar (200) |
+| Función                                     | Descripción                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `request_id_new(buffer)`                    | Escribe un UUID v4 con números aleatorios del sistema operativo y devuelve su longitud (36) |
+| `request_id_format(buffer, w0, w1, w2, w3)` | Escribe un UUID v4 a partir de cuatro valores `u32`                                         |
+| `request_id_len()`                          | Longitud de un UUID (36)                                                                    |
+| `request_id_from_request(request, buffer)`  | Escribe un `X-Request-ID` aceptable y devuelve su longitud, o 0 si no hay ninguno           |
+| `request_id_resolve(request, buffer)`       | Reutiliza `X-Request-ID` si es aceptable; si no, crea un UUID v4                            |
+| `request_id_is_acceptable(value)`           | Devuelve `true` si el valor se puede reutilizar                                             |
+| `request_id_header_max()`                   | Longitud máxima que se puede reutilizar (200)                                               |
 
 - zelog no usa el `std.crypto.randomId32` estándar porque solo tiene 32 bits. Con 32 bits, la probabilidad de colisión llega al 50 % con unos 77 000 IDs.
 - El runtime de zero lee los números aleatorios de `/dev/urandom`.
@@ -93,22 +94,24 @@ zelog acepta los siguientes valores. Descarta cualquier otro valor y crea un ID 
 
 ## Limitaciones en zero 0.3.4
 
-| Limitación | Cómo lo resuelve zelog |
-| --- | --- |
-| `use` no puede importar módulos de un paquete dependiente | Copia los archivos en tu paquete |
-| Los módulos del mismo paquete se importan sin espacio de nombres | Los nombres públicos llevan el prefijo `log_` |
-| La compilación falla si un enum es parámetro de una función (BLD004) | Los niveles son valores `u32` |
-| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS | Se pueden compilar para `linux-musl-x64` |
-| Una función con `raises` no puede devolver `Span<u8>` | Las funciones devuelven el número de bytes escritos |
-| El valor alternativo de `rescue` debe tener el mismo tipo | Usa un literal con tipo, como `err 0_usize` |
-| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP | Todavía no se pueden compilar servidores de API para Linux |
-| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere |
-| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice | `request_id_is_acceptable` se verifica con la salida de la demo |
-| `World` no puede ser parámetro de una función | La salida se hace solo dentro de `main` |
+| Limitación                                                                                      | Cómo lo resuelve zelog                                          |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `use` no puede importar módulos de un paquete dependiente                                       | Copia los archivos en tu paquete                                |
+| Los módulos del mismo paquete se importan sin espacio de nombres                                | Los nombres públicos llevan el prefijo `log_`                   |
+| La compilación falla si un enum es parámetro de una función (BLD004)                            | Los niveles son valores `u32`                                   |
+| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS      | Se pueden compilar para `linux-musl-x64`                        |
+| Una función con `raises` no puede devolver `Span<u8>`                                           | Las funciones devuelven el número de bytes escritos             |
+| El valor alternativo de `rescue` debe tener el mismo tipo                                       | Usa un literal con tipo, como `err 0_usize`                     |
+| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP                      | Todavía no se pueden compilar servidores de API para Linux      |
+| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere                             |
+| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice            | `request_id_is_acceptable` se verifica con la salida de la demo |
+| `World` no puede ser parámetro de una función                                                   | La salida se hace solo dentro de `main`                         |
 
 ## Desarrollo
 
 ```sh
+npm ci                   # Instala los linters
+lefthook install         # Ejecuta los linters antes de cada commit (requiere lefthook, actionlint y shellcheck)
 zero test                # Pruebas de la comprobación de niveles
 ./tests/smoke.sh         # Compara la salida de la demo con la salida esperada
 ./tests/random-check.sh  # Compila para Linux la creación aleatoria de IDs y la reutilización de X-Request-ID, y las ejecuta en Docker (requiere zig y Docker)

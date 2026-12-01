@@ -10,6 +10,7 @@
 
 ## 输出示例
 
+<!-- prettier-ignore -->
 ```json
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
 ```
@@ -37,14 +38,14 @@ pub fn main(world: World) -> Void raises {
 
 ## API
 
-| 函数 | 说明 |
-| --- | --- |
-| `log_open(buffer, level, unix_seconds, message)` | 开始一个 JSON 对象，并写入 `time`、`level` 和 `msg` |
-| `log_str(buffer, offset, key, value)` | 添加字符串字段 |
-| `log_int(buffer, offset, key, value)` | 添加整数（`i64`）字段 |
-| `log_close(buffer, offset)` | 结束 JSON 对象并添加换行符 |
-| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | 日志级别的值 |
-| `log_enabled(minimum, level)` | 如果 `level` 不低于 `minimum`，返回 `true` |
+| 函数                                                        | 说明                                                |
+| ----------------------------------------------------------- | --------------------------------------------------- |
+| `log_open(buffer, level, unix_seconds, message)`            | 开始一个 JSON 对象，并写入 `time`、`level` 和 `msg` |
+| `log_str(buffer, offset, key, value)`                       | 添加字符串字段                                      |
+| `log_int(buffer, offset, key, value)`                       | 添加整数（`i64`）字段                               |
+| `log_close(buffer, offset)`                                 | 结束 JSON 对象并添加换行符                          |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | 日志级别的值                                        |
+| `log_enabled(minimum, level)`                               | 如果 `level` 不低于 `minimum`，返回 `true`          |
 
 ## 请求 ID
 
@@ -60,15 +61,15 @@ let id_len: usize = check request_id_new(id_storage)
 at = check log_str(storage, at, "request_id", id_storage[..id_len])
 ```
 
-| 函数 | 说明 |
-| --- | --- |
-| `request_id_new(buffer)` | 使用操作系统的随机数写入 UUID v4，并返回长度（36） |
-| `request_id_format(buffer, w0, w1, w2, w3)` | 根据 4 个 `u32` 值写入 UUID v4 |
-| `request_id_len()` | UUID 的长度（36） |
-| `request_id_from_request(request, buffer)` | 写入可接受的 `X-Request-ID` 并返回长度；如果没有则返回 0 |
-| `request_id_resolve(request, buffer)` | 沿用可接受的 `X-Request-ID`，否则生成 UUID v4 |
-| `request_id_is_acceptable(value)` | 如果该值可以沿用，返回 `true` |
-| `request_id_header_max()` | 可沿用的最大长度（200） |
+| 函数                                        | 说明                                                     |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `request_id_new(buffer)`                    | 使用操作系统的随机数写入 UUID v4，并返回长度（36）       |
+| `request_id_format(buffer, w0, w1, w2, w3)` | 根据 4 个 `u32` 值写入 UUID v4                           |
+| `request_id_len()`                          | UUID 的长度（36）                                        |
+| `request_id_from_request(request, buffer)`  | 写入可接受的 `X-Request-ID` 并返回长度；如果没有则返回 0 |
+| `request_id_resolve(request, buffer)`       | 沿用可接受的 `X-Request-ID`，否则生成 UUID v4            |
+| `request_id_is_acceptable(value)`           | 如果该值可以沿用，返回 `true`                            |
+| `request_id_header_max()`                   | 可沿用的最大长度（200）                                  |
 
 - zelog 没有使用标准库的 `std.crypto.randomId32`，因为它只有 32 位。只有 32 位时，大约生成 7.7 万个 ID 后，冲突概率就会达到 50%。
 - 随机数由 zero 运行时从 `/dev/urandom` 读取。
@@ -93,22 +94,24 @@ zelog 接受符合以下条件的值。其他值会被丢弃，并生成新的 I
 
 ## zero 0.3.4 的限制
 
-| 限制 | zelog 的应对方式 |
-| --- | --- |
-| `use` 无法导入依赖包中的模块 | 将文件复制到你的包中使用 |
-| 同一个包内的模块在导入时没有命名空间 | 公开的名称带有 `log_` 前缀 |
-| 将 enum 作为函数参数时无法构建（BLD004） | 用 `u32` 值表示日志级别 |
-| `std.time.wallSeconds()` 和 `std.crypto.secureRandomU32()` 无法为 macOS 构建 | 可以为 `linux-musl-x64` 构建 |
-| 带 `raises` 的函数无法返回 `Span<u8>` | 函数返回写入的字节数 |
-| `rescue` 的备用值必须类型一致 | 使用带类型的字面量，例如 `err 0_usize` |
-| 只有 `darwin-arm64` 具备 HTTP 服务器所需的 `net` 能力 | 目前还无法构建面向 Linux 的 API 服务器 |
-| 使用 `std.http` 的代码在为 Linux 构建时需要 C 交叉编译器（zig） | `tests/random-check.sh` 以此为前提 |
-| 测试块无法调用使用数组下标的函数 | `request_id_is_acceptable` 通过演示程序的输出进行验证 |
-| `World` 不能作为函数参数 | 只在 `main` 中输出 |
+| 限制                                                                         | zelog 的应对方式                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `use` 无法导入依赖包中的模块                                                 | 将文件复制到你的包中使用                              |
+| 同一个包内的模块在导入时没有命名空间                                         | 公开的名称带有 `log_` 前缀                            |
+| 将 enum 作为函数参数时无法构建（BLD004）                                     | 用 `u32` 值表示日志级别                               |
+| `std.time.wallSeconds()` 和 `std.crypto.secureRandomU32()` 无法为 macOS 构建 | 可以为 `linux-musl-x64` 构建                          |
+| 带 `raises` 的函数无法返回 `Span<u8>`                                        | 函数返回写入的字节数                                  |
+| `rescue` 的备用值必须类型一致                                                | 使用带类型的字面量，例如 `err 0_usize`                |
+| 只有 `darwin-arm64` 具备 HTTP 服务器所需的 `net` 能力                        | 目前还无法构建面向 Linux 的 API 服务器                |
+| 使用 `std.http` 的代码在为 Linux 构建时需要 C 交叉编译器（zig）              | `tests/random-check.sh` 以此为前提                    |
+| 测试块无法调用使用数组下标的函数                                             | `request_id_is_acceptable` 通过演示程序的输出进行验证 |
+| `World` 不能作为函数参数                                                     | 只在 `main` 中输出                                    |
 
 ## 开发
 
 ```sh
+npm ci                   # 安装 lint 工具
+lefthook install         # 在每次提交前运行 lint（需要 lefthook、actionlint 和 shellcheck）
 zero test                # 日志级别判断的测试
 ./tests/smoke.sh         # 将演示程序的输出与预期结果比较
 ./tests/random-check.sh  # 为 Linux 构建随机 ID 生成和 X-Request-ID 沿用，并在 Docker 中运行（需要 zig 和 Docker）

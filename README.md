@@ -3,13 +3,14 @@
 English | [日本語](docs/README.ja.md) | [简体中文](docs/README.zh-CN.md) | [Español](docs/README.es.md)
 
 A structured logger and request ID helpers for [zerolang](https://github.com/vercel-labs/zerolang).
-It writes one JSON object per line (JSON Lines), with multiple fields and a timestamp.
+It writes one JSON object per line (JSON Lines), with any number of fields and a timestamp.
 
 The standard `std.log` can write only one key and value per line.
 zelog lets you put a request ID, a status code, a duration, and more on a single line.
 
 ## Example output
 
+<!-- prettier-ignore -->
 ```json
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
 ```
@@ -37,14 +38,14 @@ pub fn main(world: World) -> Void raises {
 
 ## API
 
-| Function | Description |
-| --- | --- |
-| `log_open(buffer, level, unix_seconds, message)` | Opens the JSON object and writes `time`, `level`, and `msg` |
-| `log_str(buffer, offset, key, value)` | Adds a string field |
-| `log_int(buffer, offset, key, value)` | Adds an integer (`i64`) field |
-| `log_close(buffer, offset)` | Closes the JSON object and adds a newline |
-| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | Level values |
-| `log_enabled(minimum, level)` | Returns `true` if `level` is at or above `minimum` |
+| Function                                                    | Description                                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `log_open(buffer, level, unix_seconds, message)`            | Opens the JSON object and writes `time`, `level`, and `msg` |
+| `log_str(buffer, offset, key, value)`                       | Adds a string field                                         |
+| `log_int(buffer, offset, key, value)`                       | Adds an integer (`i64`) field                               |
+| `log_close(buffer, offset)`                                 | Closes the JSON object and adds a newline                   |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | Level values                                                |
+| `log_enabled(minimum, level)`                               | Returns `true` if `level` is at or above `minimum`          |
 
 ## Request IDs
 
@@ -60,15 +61,15 @@ let id_len: usize = check request_id_new(id_storage)
 at = check log_str(storage, at, "request_id", id_storage[..id_len])
 ```
 
-| Function | Description |
-| --- | --- |
-| `request_id_new(buffer)` | Writes a UUID v4 from the OS random source and returns its length (36) |
-| `request_id_format(buffer, w0, w1, w2, w3)` | Writes a UUID v4 from four `u32` values |
-| `request_id_len()` | Length of a UUID (36) |
-| `request_id_from_request(request, buffer)` | Writes an acceptable `X-Request-ID` and returns its length, or 0 if there is none |
-| `request_id_resolve(request, buffer)` | Reuses `X-Request-ID` if acceptable, otherwise creates a UUID v4 |
-| `request_id_is_acceptable(value)` | Returns `true` if the value can be reused |
-| `request_id_header_max()` | Maximum length that can be reused (200) |
+| Function                                    | Description                                                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `request_id_new(buffer)`                    | Writes a UUID v4 from the OS random source and returns its length (36)            |
+| `request_id_format(buffer, w0, w1, w2, w3)` | Writes a UUID v4 from four `u32` values                                           |
+| `request_id_len()`                          | Length of a UUID (36)                                                             |
+| `request_id_from_request(request, buffer)`  | Writes an acceptable `X-Request-ID` and returns its length, or 0 if there is none |
+| `request_id_resolve(request, buffer)`       | Reuses `X-Request-ID` if acceptable, otherwise creates a UUID v4                  |
+| `request_id_is_acceptable(value)`           | Returns `true` if the value can be reused                                         |
+| `request_id_header_max()`                   | Maximum length that can be reused (200)                                           |
 
 - zelog does not use the standard `std.crypto.randomId32` because it has only 32 bits. With 32 bits, the chance of a collision reaches 50% at about 77,000 IDs.
 - The zero runtime reads random numbers from `/dev/urandom`.
@@ -93,22 +94,24 @@ zelog accepts the following values. It drops any other value and creates a new I
 
 ## Limitations in zero 0.3.4
 
-| Limitation | How zelog handles it |
-| --- | --- |
-| `use` cannot import modules from a dependency package | Copy the files into your package |
-| Modules in the same package are imported without a namespace | Public names have a `log_` prefix |
-| A build fails when an enum is a function parameter (BLD004) | Levels are `u32` values |
-| `std.time.wallSeconds()` and `std.crypto.secureRandomU32()` cannot be built for macOS | They can be built for `linux-musl-x64` |
-| A function with `raises` cannot return `Span<u8>` | Functions return the number of bytes written |
-| The fallback value of `rescue` must have a matching type | Write a typed literal such as `err 0_usize` |
-| Only `darwin-arm64` has the `net` capability that an HTTP server needs | API servers for Linux cannot be built yet |
-| Code that uses `std.http` needs a C cross compiler (zig) to build for Linux | `tests/random-check.sh` requires it |
-| Test blocks cannot call functions that index into arrays | `request_id_is_acceptable` is checked through the demo output |
-| `World` cannot be a function parameter | Output happens only inside `main` |
+| Limitation                                                                            | How zelog handles it                                          |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `use` cannot import modules from a dependency package                                 | Copy the files into your package                              |
+| Modules in the same package are imported without a namespace                          | Public names have a `log_` prefix                             |
+| A build fails when an enum is a function parameter (BLD004)                           | Levels are `u32` values                                       |
+| `std.time.wallSeconds()` and `std.crypto.secureRandomU32()` cannot be built for macOS | They can be built for `linux-musl-x64`                        |
+| A function with `raises` cannot return `Span<u8>`                                     | Functions return the number of bytes written                  |
+| The fallback value of `rescue` must have a matching type                              | Write a typed literal such as `err 0_usize`                   |
+| Only `darwin-arm64` has the `net` capability that an HTTP server needs                | API servers for Linux cannot be built yet                     |
+| Code that uses `std.http` needs a C cross compiler (zig) to build for Linux           | `tests/random-check.sh` requires it                           |
+| Test blocks cannot call functions that index into arrays                              | `request_id_is_acceptable` is checked through the demo output |
+| `World` cannot be a function parameter                                                | Output happens only inside `main`                             |
 
 ## Development
 
 ```sh
+npm ci                   # Installs the linters
+lefthook install         # Runs the linters before each commit (needs lefthook, actionlint, and shellcheck)
 zero test                # Tests for level checks
 ./tests/smoke.sh         # Compares the demo output with the expected output
 ./tests/random-check.sh  # Builds random ID creation and X-Request-ID reuse for Linux and runs them in Docker (needs zig and Docker)

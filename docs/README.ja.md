@@ -10,6 +10,7 @@ zelog を使うと、リクエスト ID・ステータス・所要時間など�
 
 ## 出力例
 
+<!-- prettier-ignore -->
 ```json
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
 ```
@@ -37,14 +38,14 @@ pub fn main(world: World) -> Void raises {
 
 ## API
 
-| 関数 | 役割 |
-| --- | --- |
-| `log_open(buffer, level, unix_seconds, message)` | `time`・`level`・`msg` を書き、JSON を開く |
-| `log_str(buffer, offset, key, value)` | 文字列のフィールドを足す |
-| `log_int(buffer, offset, key, value)` | 整数（`i64`）のフィールドを足す |
-| `log_close(buffer, offset)` | JSON を閉じて改行を足す |
-| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | レベルの値 |
-| `log_enabled(minimum, level)` | `level` が `minimum` 以上なら `true` |
+| 関数                                                        | 役割                                       |
+| ----------------------------------------------------------- | ------------------------------------------ |
+| `log_open(buffer, level, unix_seconds, message)`            | `time`・`level`・`msg` を書き、JSON を開く |
+| `log_str(buffer, offset, key, value)`                       | 文字列のフィールドを足す                   |
+| `log_int(buffer, offset, key, value)`                       | 整数（`i64`）のフィールドを足す            |
+| `log_close(buffer, offset)`                                 | JSON を閉じて改行を足す                    |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | レベルの値                                 |
+| `log_enabled(minimum, level)`                               | `level` が `minimum` 以上なら `true`       |
 
 ## リクエスト ID
 
@@ -60,15 +61,15 @@ let id_len: usize = check request_id_new(id_storage)
 at = check log_str(storage, at, "request_id", id_storage[..id_len])
 ```
 
-| 関数 | 役割 |
-| --- | --- |
-| `request_id_new(buffer)` | OS の乱数で UUID v4 を書き、長さ（36）を返す |
-| `request_id_format(buffer, w0, w1, w2, w3)` | 4 つの `u32` から UUID v4 を書く |
-| `request_id_len()` | UUID の文字数（36） |
-| `request_id_from_request(request, buffer)` | 受け入れられる `X-Request-ID` を書き、長さを返す。なければ 0 |
-| `request_id_resolve(request, buffer)` | `X-Request-ID` を引き継ぎ、なければ UUID v4 を作る |
-| `request_id_is_acceptable(value)` | 引き継げる値なら `true` |
-| `request_id_header_max()` | 引き継げる長さの上限（200） |
+| 関数                                        | 役割                                                         |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| `request_id_new(buffer)`                    | OS の乱数で UUID v4 を書き、長さ（36）を返す                 |
+| `request_id_format(buffer, w0, w1, w2, w3)` | 4 つの `u32` から UUID v4 を書く                             |
+| `request_id_len()`                          | UUID の文字数（36）                                          |
+| `request_id_from_request(request, buffer)`  | 受け入れられる `X-Request-ID` を書き、長さを返す。なければ 0 |
+| `request_id_resolve(request, buffer)`       | `X-Request-ID` を引き継ぎ、なければ UUID v4 を作る           |
+| `request_id_is_acceptable(value)`           | 引き継げる値なら `true`                                      |
+| `request_id_header_max()`                   | 引き継げる長さの上限（200）                                  |
 
 - 標準の `std.crypto.randomId32` を使わないのは、32bit しかないためです。約 7.7 万件で衝突確率が 50% に達します。
 - 乱数は zero のランタイムが `/dev/urandom` から読みます。
@@ -93,22 +94,24 @@ let id_len: usize = check request_id_resolve(request, id_storage)
 
 ## zero 0.3.4 での制約
 
-| 制約 | 対応 |
-| --- | --- |
-| 依存パッケージのモジュールを `use` で読み込めない | ファイルをコピーして使う |
-| 同じパッケージ内のモジュールは名前空間なしで読み込まれる | 公開名に `log_` 接頭辞を付けている |
-| enum を関数の引数にするとビルドできない（BLD004） | レベルを `u32` で表している |
-| `std.time.wallSeconds()` と `std.crypto.secureRandomU32()` は macOS 向けにビルドできない | `linux-musl-x64` 向けではビルドできる |
-| `raises` 付きの関数は `Span<u8>` を返せない | 書き込んだ長さを返している |
-| `rescue` の代わりの値は型を合わせる必要がある | `err 0_usize` のように型を付ける |
-| HTTP サーバーに必要な `net` は `darwin-arm64` だけが持つ | Linux 向けの API サーバーはまだ作れない |
-| `std.http` を含むと、Linux 向けビルドに C のクロスコンパイラ（zig）が要る | `tests/random-check.sh` の前提にしている |
-| テストブロックは、配列の添字を使う関数を呼べない | `request_id_is_acceptable` はデモの出力で検証している |
-| `World` を関数の引数にできない | 出力は `main` の中だけで行う |
+| 制約                                                                                     | 対応                                                  |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 依存パッケージのモジュールを `use` で読み込めない                                        | ファイルをコピーして使う                              |
+| 同じパッケージ内のモジュールは名前空間なしで読み込まれる                                 | 公開名に `log_` 接頭辞を付けている                    |
+| enum を関数の引数にするとビルドできない（BLD004）                                        | レベルを `u32` で表している                           |
+| `std.time.wallSeconds()` と `std.crypto.secureRandomU32()` は macOS 向けにビルドできない | `linux-musl-x64` 向けではビルドできる                 |
+| `raises` 付きの関数は `Span<u8>` を返せない                                              | 書き込んだ長さを返している                            |
+| `rescue` の代わりの値は型を合わせる必要がある                                            | `err 0_usize` のように型を付ける                      |
+| HTTP サーバーに必要な `net` は `darwin-arm64` だけが持つ                                 | Linux 向けの API サーバーはまだ作れない               |
+| `std.http` を含むと、Linux 向けビルドに C のクロスコンパイラ（zig）が要る                | `tests/random-check.sh` の前提にしている              |
+| テストブロックは、配列の添字を使う関数を呼べない                                         | `request_id_is_acceptable` はデモの出力で検証している |
+| `World` を関数の引数にできない                                                           | 出力は `main` の中だけで行う                          |
 
 ## 開発
 
 ```sh
+npm ci                   # lint のツールを入れる
+lefthook install         # コミット前に lint が走るようにする（lefthook・actionlint・shellcheck が必要）
 zero test                # レベル判定のテスト
 ./tests/smoke.sh         # デモの出力を期待値と比べる
 ./tests/random-check.sh  # 乱数での生成と引き継ぎを Linux 向けにビルドし、Docker で確かめる（zig と Docker が必要）
