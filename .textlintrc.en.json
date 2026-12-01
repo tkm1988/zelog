@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "write-good": {
+      "adverb": false
+    },
+    "alex": {
+      "allow": ["invalid"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "config": {
+    // Sentences are broken by meaning, not by width, and tables hold long code spans.
+    "MD013": false
+  },
+  "ignores": ["node_modules/**"]
+}

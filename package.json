@@ -1,0 +1,19 @@
+{
+  "name": "zelog-dev-tools",
+  "private": true,
+  "description": "Linters run by lefthook. zelog itself has no Node.js dependency.",
+  "license": "MIT",
+  "devDependencies": {
+    "@cspell/dict-es-es": "3.0.9",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
+    "cspell": "10.6.0",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.1",
+    "secretlint": "14.1.0",
+    "textlint": "16.1.4",
+    "textlint-rule-alex": "5.0.0",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0",
+    "textlint-rule-write-good": "2.0.0",
+    "zhlint": "0.8.2"
+  }
+}
