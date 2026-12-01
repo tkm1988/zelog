@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a problem in zelog.0 or request_id.0.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security problems here. Follow [SECURITY.md](https://github.com/tkm1988/zelog/blob/main/SECURITY.md) instead.
+        If the problem is one of the known zero 0.3.4 limitations, see the README first.
+  - type: input
+    id: zero-version
+    attributes:
+      label: zero version
+      description: Output of `zero --version`.
+      placeholder: "0.3.4"
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target
+      description: The build target where the problem happens.
+      placeholder: darwin-arm64, linux-musl-x64
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: File
+      description: Which zelog file has the problem?
+      options:
+        - src/zelog.0
+        - src/request_id.0
+        - Both
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest code that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the output or the error message.
+    validations:
+      required: true
