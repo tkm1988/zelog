@@ -1,20 +1,22 @@
 # zelog
 
-[zerolang](https://github.com/vercel-labs/zerolang) 向けの構造化ロガーです。
-1 行 1 JSON（JSON Lines）で、複数のフィールドとタイムスタンプを持つログを書けます。
+English | [日本語](docs/README.ja.md) | [简体中文](docs/README.zh-CN.md) | [Español](docs/README.es.md)
 
-標準の `std.log` は 1 行に 1 つのキーと値しか書けません。
-リクエスト ID・ステータス・所要時間などを 1 行にまとめるために作りました。
+A structured logger and request ID helpers for [zerolang](https://github.com/vercel-labs/zerolang).
+It writes one JSON object per line (JSON Lines), with multiple fields and a timestamp.
 
-## 出力例
+The standard `std.log` can write only one key and value per line.
+zelog lets you put a request ID, a status code, a duration, and more on a single line.
+
+## Example output
 
 ```json
 {"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
 ```
 
-## 使い方
+## Usage
 
-`src/zelog.0` を自分のパッケージの `src/` にコピーして、`use zelog` で読み込みます。
+Copy `src/zelog.0` into the `src/` directory of your package and import it with `use zelog`.
 
 ```zero
 use zelog
@@ -29,25 +31,25 @@ pub fn main(world: World) -> Void raises {
 }
 ```
 
-- 各関数は書き込み後の位置を返します。次の関数にはその位置を渡します。
-- バッファが足りないときは `raise` します。
-- レベルで出力を絞るときは `log_enabled(minimum, level)` を使います。
+- Each function returns the position after what it wrote. Pass that position to the next function.
+- When the buffer is too small, the function raises an error.
+- To filter by level, use `log_enabled(minimum, level)`.
 
 ## API
 
-| 関数 | 役割 |
+| Function | Description |
 | --- | --- |
-| `log_open(buffer, level, unix_seconds, message)` | `time`・`level`・`msg` を書き、JSON を開く |
-| `log_str(buffer, offset, key, value)` | 文字列のフィールドを足す |
-| `log_int(buffer, offset, key, value)` | 整数（`i64`）のフィールドを足す |
-| `log_close(buffer, offset)` | JSON を閉じて改行を足す |
-| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | レベルの値 |
-| `log_enabled(minimum, level)` | `level` が `minimum` 以上なら `true` |
+| `log_open(buffer, level, unix_seconds, message)` | Opens the JSON object and writes `time`, `level`, and `msg` |
+| `log_str(buffer, offset, key, value)` | Adds a string field |
+| `log_int(buffer, offset, key, value)` | Adds an integer (`i64`) field |
+| `log_close(buffer, offset)` | Closes the JSON object and adds a newline |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | Level values |
+| `log_enabled(minimum, level)` | Returns `true` if `level` is at or above `minimum` |
 
-## リクエスト ID
+## Request IDs
 
-`src/request_id.0` は、リクエスト ID を UUID v4（128bit）で作ります。
-ロガーとは独立しているので、必要なファイルだけコピーできます。
+`src/request_id.0` creates request IDs as UUID v4 (128 bits).
+It does not depend on the logger, so you can copy only the file you need.
 
 ```zero
 use zelog
@@ -58,60 +60,60 @@ let id_len: usize = check request_id_new(id_storage)
 at = check log_str(storage, at, "request_id", id_storage[..id_len])
 ```
 
-| 関数 | 役割 |
+| Function | Description |
 | --- | --- |
-| `request_id_new(buffer)` | OS の乱数で UUID v4 を書き、長さ（36）を返す |
-| `request_id_format(buffer, w0, w1, w2, w3)` | 4 つの `u32` から UUID v4 を書く |
-| `request_id_len()` | UUID の文字数（36） |
-| `request_id_from_request(request, buffer)` | 受け入れられる `X-Request-ID` を書き、長さを返す。なければ 0 |
-| `request_id_resolve(request, buffer)` | `X-Request-ID` を引き継ぎ、なければ UUID v4 を作る |
-| `request_id_is_acceptable(value)` | 引き継げる値なら `true` |
-| `request_id_header_max()` | 引き継げる長さの上限（200） |
+| `request_id_new(buffer)` | Writes a UUID v4 from the OS random source and returns its length (36) |
+| `request_id_format(buffer, w0, w1, w2, w3)` | Writes a UUID v4 from four `u32` values |
+| `request_id_len()` | Length of a UUID (36) |
+| `request_id_from_request(request, buffer)` | Writes an acceptable `X-Request-ID` and returns its length, or 0 if there is none |
+| `request_id_resolve(request, buffer)` | Reuses `X-Request-ID` if acceptable, otherwise creates a UUID v4 |
+| `request_id_is_acceptable(value)` | Returns `true` if the value can be reused |
+| `request_id_header_max()` | Maximum length that can be reused (200) |
 
-### X-Request-ID の引き継ぎ
+- zelog does not use the standard `std.crypto.randomId32` because it has only 32 bits. With 32 bits, the chance of a collision reaches 50% at about 77,000 IDs.
+- The zero runtime reads random numbers from `/dev/urandom`.
+  - If it cannot read them, it returns 0. If all four values are 0, `request_id_new` raises an error.
+  - On Windows, the random numbers are not cryptographically secure. The runtime only mixes high-resolution timer values.
 
-上流（ロードバランサーや他のサービス）が付けた ID を、そのまま使います。
+### Reusing X-Request-ID
+
+zelog reuses an ID set by an upstream load balancer or service as is.
 
 ```zero
 var id_storage: [200]u8 = [0_u8; 200]
 let id_len: usize = check request_id_resolve(request, id_storage)
 ```
 
-受け入れる値は次のとおりです。それ以外は捨てて、新しい ID を作ります。
+zelog accepts the following values. It drops any other value and creates a new ID.
 
-- 長さは 1〜200 文字
-- 文字は ASCII 英数字と `+` `/` `=` `-` `_` `@`
-  - [Heroku](https://devcenter.heroku.com/articles/http-request-id) と [Rails](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/middleware/request_id.rb) が受け入れる文字の和集合です
-- Rails のように不正な文字を削らないのは、別々の ID が削った結果同じ値になりうるためです
+- Length: 1 to 200 characters
+- Characters: ASCII letters, digits, and `+` `/` `=` `-` `_` `@`
+  - This is the union of the characters accepted by [Heroku](https://devcenter.heroku.com/articles/http-request-id) and [Rails](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/middleware/request_id.rb).
+- Unlike Rails, zelog does not strip invalid characters. Stripping could turn different IDs into the same value.
 
-- 標準の `std.crypto.randomId32` を使わないのは、32bit しかないためです。約 7.7 万件で衝突確率が 50% に達します。
-- 乱数は zero のランタイムが `/dev/urandom` から読みます。
-  - 読めないときは 0 が返ります。4 つとも 0 なら `request_id_new` は `raise` します。
-  - Windows では暗号学的な乱数ではありません。高精度タイマーの値を混ぜているだけです。
+## Limitations in zero 0.3.4
 
-## zero 0.3.4 での制約
-
-| 制約 | 影響 |
+| Limitation | How zelog handles it |
 | --- | --- |
-| 依存パッケージのモジュールを `use` で読み込めない | ファイルをコピーして使う |
-| 同じパッケージ内のモジュールは名前空間なしで読み込まれる | 公開名に `log_` 接頭辞を付けている |
-| enum を関数の引数にするとビルドできない（BLD004） | レベルを `u32` で表している |
-| `std.time.wallSeconds()` と `std.crypto.secureRandomU32()` は macOS 向けにビルドできない | `linux-musl-x64` 向けではビルドできる |
-| `raises` 付きの関数は `Span<u8>` を返せない | 書き込んだ長さを返している |
-| `rescue` の代わりの値は型を合わせる必要がある | `err 0_usize` のように型を付ける |
-| HTTP サーバーに必要な `net` は `darwin-arm64` だけが持つ | Linux 向けの API サーバーはまだ作れない |
-| `std.http` を含むと、Linux 向けビルドに C のクロスコンパイラ（zig）が要る | `tests/random-check.sh` の前提にしている |
-| テストブロックは、配列の添字を使う関数を呼べない | `request_id_is_acceptable` はデモの出力で検証している |
-| `World` を関数の引数にできない | 出力は `main` の中だけで行う |
+| `use` cannot import modules from a dependency package | Copy the files into your package |
+| Modules in the same package are imported without a namespace | Public names have a `log_` prefix |
+| A build fails when an enum is a function parameter (BLD004) | Levels are `u32` values |
+| `std.time.wallSeconds()` and `std.crypto.secureRandomU32()` cannot be built for macOS | They can be built for `linux-musl-x64` |
+| A function with `raises` cannot return `Span<u8>` | Functions return the number of bytes written |
+| The fallback value of `rescue` must have a matching type | Write a typed literal such as `err 0_usize` |
+| Only `darwin-arm64` has the `net` capability that an HTTP server needs | API servers for Linux cannot be built yet |
+| Code that uses `std.http` needs a C cross compiler (zig) to build for Linux | `tests/random-check.sh` requires it |
+| Test blocks cannot call functions that index into arrays | `request_id_is_acceptable` is checked through the demo output |
+| `World` cannot be a function parameter | Output happens only inside `main` |
 
-## 開発
+## Development
 
 ```sh
-zero test          # レベル判定のテスト
-./tests/smoke.sh   # デモの出力を期待値と比べる
-./tests/random-check.sh  # 乱数での生成と引き継ぎを Linux 向けにビルドし、Docker で確かめる（zig と Docker が必要）
+zero test                # Tests for level checks
+./tests/smoke.sh         # Compares the demo output with the expected output
+./tests/random-check.sh  # Builds random ID creation and X-Request-ID reuse for Linux and runs them in Docker (needs zig and Docker)
 ```
 
-## ライセンス
+## License
 
 [MIT](LICENSE)
