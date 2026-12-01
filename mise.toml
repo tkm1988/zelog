@@ -1,0 +1,7 @@
+# Pins the tools that CI and the pre-commit hook need, so both run the same versions.
+[tools]
+node = "24.22.1"
+"github:vercel-labs/zerolang" = { version = "0.3.4", bin = "zero" }
+lefthook = "2.2.4"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
