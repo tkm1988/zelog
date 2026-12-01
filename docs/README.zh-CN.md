@@ -1,5 +1,7 @@
 # zelog
 
+[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+
 [English](../README.md) | [日本語](README.ja.md) | 简体中文 | [Español](README.es.md)
 
 面向 [zerolang](https://github.com/vercel-labs/zerolang) 的结构化日志库，并附带请求 ID 工具。

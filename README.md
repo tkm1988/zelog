@@ -1,5 +1,7 @@
 # zelog
 
+[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+
 English | [日本語](docs/README.ja.md) | [简体中文](docs/README.zh-CN.md) | [Español](docs/README.es.md)
 
 A structured logger and request ID helpers for [zerolang](https://github.com/vercel-labs/zerolang).

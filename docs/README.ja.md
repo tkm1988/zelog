@@ -1,5 +1,7 @@
 # zelog
 
+[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+
 [English](../README.md) | 日本語 | [简体中文](README.zh-CN.md) | [Español](README.es.md)
 
 [zerolang](https://github.com/vercel-labs/zerolang) 向けの構造化ロガーと、リクエスト ID の部品です。
