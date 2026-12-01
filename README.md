@@ -1,0 +1,117 @@
+# zelog
+
+[zerolang](https://github.com/vercel-labs/zerolang) 向けの構造化ロガーです。
+1 行 1 JSON（JSON Lines）で、複数のフィールドとタイムスタンプを持つログを書けます。
+
+標準の `std.log` は 1 行に 1 つのキーと値しか書けません。
+リクエスト ID・ステータス・所要時間などを 1 行にまとめるために作りました。
+
+## 出力例
+
+```json
+{"time":1764460800,"level":"info","msg":"request done","request_id":"abc","status":200}
+```
+
+## 使い方
+
+`src/zelog.0` を自分のパッケージの `src/` にコピーして、`use zelog` で読み込みます。
+
+```zero
+use zelog
+
+pub fn main(world: World) -> Void raises {
+    var storage: [512]u8 = [0_u8; 512]
+    var at: usize = check log_open(storage, log_info(), std.time.wallSeconds(), "request done")
+    at = check log_str(storage, at, "request_id", "abc")
+    at = check log_int(storage, at, "status", 200)
+    at = check log_close(storage, at)
+    check world.out.write(storage[..at])
+}
+```
+
+- 各関数は書き込み後の位置を返します。次の関数にはその位置を渡します。
+- バッファが足りないときは `raise` します。
+- レベルで出力を絞るときは `log_enabled(minimum, level)` を使います。
+
+## API
+
+| 関数 | 役割 |
+| --- | --- |
+| `log_open(buffer, level, unix_seconds, message)` | `time`・`level`・`msg` を書き、JSON を開く |
+| `log_str(buffer, offset, key, value)` | 文字列のフィールドを足す |
+| `log_int(buffer, offset, key, value)` | 整数（`i64`）のフィールドを足す |
+| `log_close(buffer, offset)` | JSON を閉じて改行を足す |
+| `log_debug()` / `log_info()` / `log_warn()` / `log_error()` | レベルの値 |
+| `log_enabled(minimum, level)` | `level` が `minimum` 以上なら `true` |
+
+## リクエスト ID
+
+`src/request_id.0` は、リクエスト ID を UUID v4（128bit）で作ります。
+ロガーとは独立しているので、必要なファイルだけコピーできます。
+
+```zero
+use zelog
+use request_id
+
+var id_storage: [36]u8 = [0_u8; 36]
+let id_len: usize = check request_id_new(id_storage)
+at = check log_str(storage, at, "request_id", id_storage[..id_len])
+```
+
+| 関数 | 役割 |
+| --- | --- |
+| `request_id_new(buffer)` | OS の乱数で UUID v4 を書き、長さ（36）を返す |
+| `request_id_format(buffer, w0, w1, w2, w3)` | 4 つの `u32` から UUID v4 を書く |
+| `request_id_len()` | UUID の文字数（36） |
+| `request_id_from_request(request, buffer)` | 受け入れられる `X-Request-ID` を書き、長さを返す。なければ 0 |
+| `request_id_resolve(request, buffer)` | `X-Request-ID` を引き継ぎ、なければ UUID v4 を作る |
+| `request_id_is_acceptable(value)` | 引き継げる値なら `true` |
+| `request_id_header_max()` | 引き継げる長さの上限（200） |
+
+### X-Request-ID の引き継ぎ
+
+上流（ロードバランサーや他のサービス）が付けた ID を、そのまま使います。
+
+```zero
+var id_storage: [200]u8 = [0_u8; 200]
+let id_len: usize = check request_id_resolve(request, id_storage)
+```
+
+受け入れる値は次のとおりです。それ以外は捨てて、新しい ID を作ります。
+
+- 長さは 1〜200 文字
+- 文字は ASCII 英数字と `+` `/` `=` `-` `_` `@`
+  - [Heroku](https://devcenter.heroku.com/articles/http-request-id) と [Rails](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/middleware/request_id.rb) が受け入れる文字の和集合です
+- Rails のように不正な文字を削らないのは、別々の ID が削った結果同じ値になりうるためです
+
+- 標準の `std.crypto.randomId32` を使わないのは、32bit しかないためです。約 7.7 万件で衝突確率が 50% に達します。
+- 乱数は zero のランタイムが `/dev/urandom` から読みます。
+  - 読めないときは 0 が返ります。4 つとも 0 なら `request_id_new` は `raise` します。
+  - Windows では暗号学的な乱数ではありません。高精度タイマーの値を混ぜているだけです。
+
+## zero 0.3.4 での制約
+
+| 制約 | 影響 |
+| --- | --- |
+| 依存パッケージのモジュールを `use` で読み込めない | ファイルをコピーして使う |
+| 同じパッケージ内のモジュールは名前空間なしで読み込まれる | 公開名に `log_` 接頭辞を付けている |
+| enum を関数の引数にするとビルドできない（BLD004） | レベルを `u32` で表している |
+| `std.time.wallSeconds()` と `std.crypto.secureRandomU32()` は macOS 向けにビルドできない | `linux-musl-x64` 向けではビルドできる |
+| `raises` 付きの関数は `Span<u8>` を返せない | 書き込んだ長さを返している |
+| `rescue` の代わりの値は型を合わせる必要がある | `err 0_usize` のように型を付ける |
+| HTTP サーバーに必要な `net` は `darwin-arm64` だけが持つ | Linux 向けの API サーバーはまだ作れない |
+| `std.http` を含むと、Linux 向けビルドに C のクロスコンパイラ（zig）が要る | `tests/random-check.sh` の前提にしている |
+| テストブロックは、配列の添字を使う関数を呼べない | `request_id_is_acceptable` はデモの出力で検証している |
+| `World` を関数の引数にできない | 出力は `main` の中だけで行う |
+
+## 開発
+
+```sh
+zero test          # レベル判定のテスト
+./tests/smoke.sh   # デモの出力を期待値と比べる
+./tests/random-check.sh  # 乱数での生成と引き継ぎを Linux 向けにビルドし、Docker で確かめる（zig と Docker が必要）
+```
+
+## ライセンス
+
+[MIT](LICENSE)
