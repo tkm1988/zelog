@@ -1,0 +1,18 @@
+use zelog
+
+pub fn main(world: World) -> Void raises {
+    var storage: [512]u8 = [0_u8; 512]
+    var at: usize = check log_open(storage, log_info(), 1764460800, "request done")
+    at = check log_str(storage, at, "request_id", "abc")
+    at = check log_int(storage, at, "status", 200)
+    at = check log_int(storage, at, "min", 0 - 9223372036854775807 - 1)
+    at = check log_str(storage, at, "quote", "say \"hi\"\n")
+    at = check log_close(storage, at)
+    check world.out.write(storage[..at])
+
+    var small: [16]u8 = [0_u8; 16]
+    let overflowed: usize = rescue log_open(small, log_info(), 0, "too long for this buffer") err 0_usize
+    if overflowed == 0 {
+        check world.out.write("buffer full raised\n")
+    }
+}

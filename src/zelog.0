@@ -1,0 +1,128 @@
+// zero 0.3.4 のビルドは enum を関数の引数に取れないため（BLD004）、レベルは数値の定数で表す
+const LOG_DEBUG: u32 = 10
+const LOG_INFO: u32 = 20
+const LOG_WARN: u32 = 30
+const LOG_ERROR: u32 = 40
+
+pub fn log_debug() -> u32 {
+    return LOG_DEBUG
+}
+
+pub fn log_info() -> u32 {
+    return LOG_INFO
+}
+
+pub fn log_warn() -> u32 {
+    return LOG_WARN
+}
+
+pub fn log_error() -> u32 {
+    return LOG_ERROR
+}
+
+pub fn log_level_name(level: u32) -> String {
+    if level >= LOG_ERROR {
+        return "error"
+    }
+    if level >= LOG_WARN {
+        return "warn"
+    }
+    if level >= LOG_INFO {
+        return "info"
+    }
+    return "debug"
+}
+
+pub fn log_enabled(minimum: u32, level: u32) -> Bool {
+    return level >= minimum
+}
+
+pub fn log_open(buffer: MutSpan<u8>, level: u32, unix_seconds: i64, message: Span<u8>) -> usize raises {
+    var at: usize = check write_raw(buffer, 0, "{\"time\":")
+    at = check write_i64(buffer, at, unix_seconds)
+    at = check write_raw(buffer, at, ",\"level\":")
+    at = check write_json_string(buffer, at, log_level_name(level))
+    at = check write_raw(buffer, at, ",\"msg\":")
+    return check write_json_string(buffer, at, message)
+}
+
+pub fn log_str(buffer: MutSpan<u8>, offset: usize, key: Span<u8>, value: Span<u8>) -> usize raises {
+    let at: usize = check write_key(buffer, offset, key)
+    return check write_json_string(buffer, at, value)
+}
+
+pub fn log_int(buffer: MutSpan<u8>, offset: usize, key: Span<u8>, value: i64) -> usize raises {
+    let at: usize = check write_key(buffer, offset, key)
+    return check write_i64(buffer, at, value)
+}
+
+pub fn log_close(buffer: MutSpan<u8>, offset: usize) -> usize raises {
+    return check write_raw(buffer, offset, "}\n")
+}
+
+fn write_key(buffer: MutSpan<u8>, offset: usize, key: Span<u8>) -> usize raises {
+    var at: usize = check write_raw(buffer, offset, ",")
+    at = check write_json_string(buffer, at, key)
+    return check write_raw(buffer, at, ":")
+}
+
+fn write_raw(buffer: MutSpan<u8>, offset: usize, bytes: Span<u8>) -> usize raises {
+    let written: Maybe<usize> = std.io.writeSpan(buffer, offset, bytes)
+    if written.has {
+        return written.value
+    }
+    raise BufferFull
+}
+
+fn write_json_string(buffer: MutSpan<u8>, offset: usize, value: Span<u8>) -> usize raises {
+    if offset > std.mem.len(buffer) {
+        raise BufferFull
+    }
+    let written: Maybe<Span<u8>> = std.json.writeStringBytes(buffer[offset..], value)
+    if written.has {
+        return offset + std.mem.len(written.value)
+    }
+    raise BufferFull
+}
+
+fn write_i64(buffer: MutSpan<u8>, offset: usize, value: i64) -> usize raises {
+    var digits: [20]u8 = [0_u8; 20]
+    var count: usize = 0
+    let negative: Bool = value < 0
+    // i64 の最小値は符号反転するとあふれるため、1 ずらしてから u64 に移す
+    var rest: u64 = 0
+    if negative {
+        rest = ((0_i64 - (value + 1)) as u64) + 1
+    } else {
+        rest = value as u64
+    }
+    while true {
+        digits[count] = (48 + rest % 10) as u8
+        count = count + 1
+        rest = rest / 10
+        if rest == 0 {
+            break
+        }
+    }
+    var at: usize = offset
+    if negative {
+        at = check write_raw(buffer, at, "-")
+    }
+    while count > 0 {
+        count = count - 1
+        at = check write_raw(buffer, at, digits[count..count + 1])
+    }
+    return at
+}
+
+test "a level at the minimum is enabled and the one just below is not" {
+    expect log_enabled(log_warn(), log_warn())
+    expect !log_enabled(log_warn(), log_info())
+}
+
+test "level names match the numeric thresholds" {
+    expect std.testing.equalBytes(log_level_name(log_debug()), "debug")
+    expect std.testing.equalBytes(log_level_name(log_info()), "info")
+    expect std.testing.equalBytes(log_level_name(log_warn()), "warn")
+    expect std.testing.equalBytes(log_level_name(log_error()), "error")
+}
