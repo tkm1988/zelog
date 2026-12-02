@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sample API server in `examples/server` that uses zelog and `X-Request-ID` inside an HTTP handler.
+  - It runs only on macOS with `zero run`, and returns the log line in the response body because a handler cannot write output.
+- Sample CLI in `examples/cli` that writes job logs with a real time and a UUID v4 job ID.
+  - It runs only on Linux. `tests/cli-example.sh` checks its output in CI.
+- A caution at the top of the README that zelog cannot write logs from an HTTP server yet.
+- More zero 0.3.4 limitations in the README, found while building the sample server.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

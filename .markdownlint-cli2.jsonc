@@ -1,7 +1,9 @@
 {
   "config": {
     // Sentences are broken by meaning, not by width, and tables hold long code spans.
-    "MD013": false
+    "MD013": false,
+    // CHANGELOG repeats "### Added" under each version, as Keep a Changelog does.
+    "MD024": { "siblings_only": true }
   },
   "ignores": ["node_modules/**"]
 }
