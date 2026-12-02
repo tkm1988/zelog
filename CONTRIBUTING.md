@@ -1,4 +1,4 @@
-# Contributing to zelog
+# Contributing to zero-structured-log
 
 Bug reports, ideas, and pull requests are welcome.
 Before you open a pull request, run the tests and lints below.

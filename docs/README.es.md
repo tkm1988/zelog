@@ -1,22 +1,22 @@
-# zelog
+# zero-structured-log
 
-[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+[![CI](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml)
 
 [English](../README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | Español
 
 > [!CAUTION]
-> Por las limitaciones de zero 0.3.4, zelog todavía no puede escribir logs desde un servidor HTTP.
+> Por las limitaciones de zero 0.3.4, zero-structured-log todavía no puede escribir logs desde un servidor HTTP.
 > El logger y las utilidades de ID de solicitud funcionan, pero un servidor no tiene dónde escribir las líneas de log.
-> zelog ya funciona en programas que no son servidores, como las herramientas de línea de comandos para Linux ([examples/cli](../examples/cli)).
+> zero-structured-log ya funciona en programas que no son servidores, como las herramientas de línea de comandos para Linux ([examples/cli](../examples/cli)).
 > Las compilaciones para macOS no pueden usar el reloj ni los números aleatorios.
-> zelog añadirá soporte para servidores cuando zero lo permita.
+> zero-structured-log añadirá soporte para servidores cuando zero lo permita.
 > zero también es experimental y no está listo para producción. Consulta [Limitaciones en zero 0.3.4](#limitaciones-en-zero-034).
 
 Un logger estructurado y utilidades de ID de solicitud para [zerolang](https://github.com/vercel-labs/zerolang).
 Escribe un objeto JSON por línea (JSON Lines), con varios campos y una marca de tiempo.
 
 El `std.log` estándar solo puede escribir una clave y un valor por línea.
-Con zelog puedes poner en una sola línea el ID de la solicitud, el código de estado, la duración y más.
+Con zero-structured-log puedes poner en una sola línea el ID de la solicitud, el código de estado, la duración y más.
 
 ## Ejemplo de salida
 
@@ -27,10 +27,10 @@ Con zelog puedes poner en una sola línea el ID de la solicitud, el código de e
 
 ## Uso
 
-Copia `src/zelog.0` en el directorio `src/` de tu paquete e impórtalo con `use zelog`.
+Copia `src/zero_structured_log.0` en el directorio `src/` de tu paquete e impórtalo con `use zero_structured_log`.
 
 ```zero
-use zelog
+use zero_structured_log
 
 pub fn main(world: World) -> Void raises {
     var storage: [512]u8 = [0_u8; 512]
@@ -63,7 +63,7 @@ pub fn main(world: World) -> Void raises {
 No depende del logger, así que puedes copiar solo el archivo que necesites.
 
 ```zero
-use zelog
+use zero_structured_log
 use request_id
 
 var id_storage: [36]u8 = [0_u8; 36]
@@ -81,45 +81,45 @@ at = check log_str(storage, at, "request_id", id_storage[..id_len])
 | `request_id_is_acceptable(value)`           | Devuelve `true` si el valor se puede reutilizar                                             |
 | `request_id_header_max()`                   | Longitud máxima que se puede reutilizar (200)                                               |
 
-- zelog no usa el `std.crypto.randomId32` estándar porque solo tiene 32 bits. Con 32 bits, la probabilidad de colisión llega al 50 % con unos 77 000 IDs.
+- zero-structured-log no usa el `std.crypto.randomId32` estándar porque solo tiene 32 bits. Con 32 bits, la probabilidad de colisión llega al 50 % con unos 77 000 IDs.
 - El runtime de zero lee los números aleatorios de `/dev/urandom`.
   - Si no puede leerlos, devuelve 0. Si los cuatro valores son 0, `request_id_new` lanza un error.
   - En Windows, los números aleatorios no son criptográficamente seguros. El runtime solo mezcla valores de un temporizador de alta resolución.
 
 ### Reutilizar X-Request-ID
 
-zelog reutiliza tal cual el ID que asigna un balanceador de carga o un servicio anterior.
+zero-structured-log reutiliza tal cual el ID que asigna un balanceador de carga o un servicio anterior.
 
 ```zero
 var id_storage: [200]u8 = [0_u8; 200]
 let id_len: usize = check request_id_resolve(request, id_storage)
 ```
 
-zelog acepta los siguientes valores. Descarta cualquier otro valor y crea un ID nuevo.
+zero-structured-log acepta los siguientes valores. Descarta cualquier otro valor y crea un ID nuevo.
 
 - Longitud: de 1 a 200 caracteres
 - Caracteres: letras y dígitos ASCII, y `+` `/` `=` `-` `_` `@`
   - Es la unión de los caracteres que aceptan [Heroku](https://devcenter.heroku.com/articles/http-request-id) y [Rails](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/middleware/request_id.rb).
-- A diferencia de Rails, zelog no elimina los caracteres no válidos. Al eliminarlos, dos IDs distintos podrían quedar con el mismo valor.
+- A diferencia de Rails, zero-structured-log no elimina los caracteres no válidos. Al eliminarlos, dos IDs distintos podrían quedar con el mismo valor.
 
 ## Limitaciones en zero 0.3.4
 
-| Limitación                                                                                      | Cómo lo resuelve zelog                                                                                                                  |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `use` no puede importar módulos de un paquete dependiente                                       | Copia los archivos en tu paquete                                                                                                        |
-| Los módulos del mismo paquete se importan sin espacio de nombres                                | Los nombres públicos llevan el prefijo `log_`                                                                                           |
-| La compilación falla si un enum es parámetro de una función (BLD004)                            | Los niveles son valores `u32`                                                                                                           |
-| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS      | Se pueden compilar para `linux-musl-x64`                                                                                                |
-| Una función con `raises` no puede devolver `Span<u8>`                                           | Las funciones devuelven el número de bytes escritos                                                                                     |
-| El valor alternativo de `rescue` debe tener el mismo tipo                                       | Usa un literal con tipo, como `err 0_usize`                                                                                             |
-| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP                      | Todavía no se pueden compilar servidores de API para Linux                                                                              |
-| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere                                                                                                     |
-| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice            | `request_id_is_acceptable` se verifica con la salida de la demo                                                                         |
-| `World` no puede ser parámetro de una función                                                   | La salida se hace solo dentro de `main`                                                                                                 |
-| Un programa que usa `std.http.listen` no se puede compilar como ejecutable                      | Los servidores solo se inician con `zero run`, así que todavía no se pueden empaquetar en una imagen de contenedor                      |
-| Un manejador HTTP no recibe `World`, y su salida estándar se convierte en la respuesta          | zelog todavía no puede escribir una línea de log por solicitud. `examples/server` devuelve la línea de log en el cuerpo de la respuesta |
-| `zero run` no ejecuta `main` cuando `main` llama a `std.http.listen`                            | La salida anterior a `listen`, como un log de arranque, nunca aparece                                                                   |
-| El `zero run` de un servidor se llama a sí mismo con `argv[0]` sin buscar en `PATH`             | `examples/server/run.sh` inicia zero con su ruta absoluta                                                                               |
+| Limitación                                                                                      | Cómo lo resuelve zero-structured-log                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `use` no puede importar módulos de un paquete dependiente                                       | Copia los archivos en tu paquete                                                                                                                      |
+| Los módulos del mismo paquete se importan sin espacio de nombres                                | Los nombres públicos llevan el prefijo `log_`                                                                                                         |
+| La compilación falla si un enum es parámetro de una función (BLD004)                            | Los niveles son valores `u32`                                                                                                                         |
+| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS      | Se pueden compilar para `linux-musl-x64`                                                                                                              |
+| Una función con `raises` no puede devolver `Span<u8>`                                           | Las funciones devuelven el número de bytes escritos                                                                                                   |
+| El valor alternativo de `rescue` debe tener el mismo tipo                                       | Usa un literal con tipo, como `err 0_usize`                                                                                                           |
+| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP                      | Todavía no se pueden compilar servidores de API para Linux                                                                                            |
+| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere                                                                                                                   |
+| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice            | `request_id_is_acceptable` se verifica con la salida de la demo                                                                                       |
+| `World` no puede ser parámetro de una función                                                   | La salida se hace solo dentro de `main`                                                                                                               |
+| Un programa que usa `std.http.listen` no se puede compilar como ejecutable                      | Los servidores solo se inician con `zero run`, así que todavía no se pueden empaquetar en una imagen de contenedor                                    |
+| Un manejador HTTP no recibe `World`, y su salida estándar se convierte en la respuesta          | zero-structured-log todavía no puede escribir una línea de log por solicitud. `examples/server` devuelve la línea de log en el cuerpo de la respuesta |
+| `zero run` no ejecuta `main` cuando `main` llama a `std.http.listen`                            | La salida anterior a `listen`, como un log de arranque, nunca aparece                                                                                 |
+| El `zero run` de un servidor se llama a sí mismo con `argv[0]` sin buscar en `PATH`             | `examples/server/run.sh` inicia zero con su ruta absoluta                                                                                             |
 
 ## Desarrollo
 

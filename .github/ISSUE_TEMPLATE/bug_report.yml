@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a problem in zelog.0 or request_id.0.
+description: Report a problem in zero_structured_log.0 or request_id.0.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Do not report security problems here. Follow [SECURITY.md](https://github.com/tkm1988/zelog/blob/main/SECURITY.md) instead.
+        Do not report security problems here. Follow [SECURITY.md](https://github.com/tkm1988/zero-structured-log/blob/main/SECURITY.md) instead.
         If the problem is one of the known zero 0.3.4 limitations, see the README first.
   - type: input
     id: zero-version
@@ -27,9 +27,9 @@ body:
     id: file
     attributes:
       label: File
-      description: Which zelog file has the problem?
+      description: Which zero-structured-log file has the problem?
       options:
-        - src/zelog.0
+        - src/zero_structured_log.0
         - src/request_id.0
         - Both
         - Other

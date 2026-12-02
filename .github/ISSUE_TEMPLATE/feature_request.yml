@@ -13,7 +13,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: How should zelog solve it?
+      description: How should zero-structured-log solve it?
     validations:
       required: true
   - type: textarea

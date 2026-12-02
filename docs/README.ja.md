@@ -1,6 +1,6 @@
-# zelog
+# zero-structured-log
 
-[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+[![CI](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml)
 
 [English](../README.md) | 日本語 | [简体中文](README.zh-CN.md) | [Español](README.es.md)
 
@@ -16,7 +16,7 @@
 1 行 1 JSON（JSON Lines）で、複数のフィールドとタイムスタンプを持つログを書けます。
 
 標準の `std.log` は 1 行に 1 つのキーと値しか書けません。
-zelog を使うと、リクエスト ID・ステータス・所要時間などを 1 行にまとめられます。
+zero-structured-log を使うと、リクエスト ID・ステータス・所要時間などを 1 行にまとめられます。
 
 ## 出力例
 
@@ -27,10 +27,10 @@ zelog を使うと、リクエスト ID・ステータス・所要時間など�
 
 ## 使い方
 
-`src/zelog.0` を自分のパッケージの `src/` にコピーして、`use zelog` で読み込みます。
+`src/zero_structured_log.0` を自分のパッケージの `src/` にコピーして、`use zero_structured_log` で読み込みます。
 
 ```zero
-use zelog
+use zero_structured_log
 
 pub fn main(world: World) -> Void raises {
     var storage: [512]u8 = [0_u8; 512]
@@ -63,7 +63,7 @@ pub fn main(world: World) -> Void raises {
 ロガーとは独立しているので、必要なファイルだけコピーできます。
 
 ```zero
-use zelog
+use zero_structured_log
 use request_id
 
 var id_storage: [36]u8 = [0_u8; 36]
