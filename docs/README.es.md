@@ -96,18 +96,22 @@ zelog acepta los siguientes valores. Descarta cualquier otro valor y crea un ID 
 
 ## Limitaciones en zero 0.3.4
 
-| Limitación                                                                                      | Cómo lo resuelve zelog                                          |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `use` no puede importar módulos de un paquete dependiente                                       | Copia los archivos en tu paquete                                |
-| Los módulos del mismo paquete se importan sin espacio de nombres                                | Los nombres públicos llevan el prefijo `log_`                   |
-| La compilación falla si un enum es parámetro de una función (BLD004)                            | Los niveles son valores `u32`                                   |
-| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS      | Se pueden compilar para `linux-musl-x64`                        |
-| Una función con `raises` no puede devolver `Span<u8>`                                           | Las funciones devuelven el número de bytes escritos             |
-| El valor alternativo de `rescue` debe tener el mismo tipo                                       | Usa un literal con tipo, como `err 0_usize`                     |
-| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP                      | Todavía no se pueden compilar servidores de API para Linux      |
-| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere                             |
-| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice            | `request_id_is_acceptable` se verifica con la salida de la demo |
-| `World` no puede ser parámetro de una función                                                   | La salida se hace solo dentro de `main`                         |
+| Limitación                                                                                      | Cómo lo resuelve zelog                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `use` no puede importar módulos de un paquete dependiente                                       | Copia los archivos en tu paquete                                                                                                        |
+| Los módulos del mismo paquete se importan sin espacio de nombres                                | Los nombres públicos llevan el prefijo `log_`                                                                                           |
+| La compilación falla si un enum es parámetro de una función (BLD004)                            | Los niveles son valores `u32`                                                                                                           |
+| `std.time.wallSeconds()` y `std.crypto.secureRandomU32()` no se pueden compilar para macOS      | Se pueden compilar para `linux-musl-x64`                                                                                                |
+| Una función con `raises` no puede devolver `Span<u8>`                                           | Las funciones devuelven el número de bytes escritos                                                                                     |
+| El valor alternativo de `rescue` debe tener el mismo tipo                                       | Usa un literal con tipo, como `err 0_usize`                                                                                             |
+| Solo `darwin-arm64` tiene la capacidad `net` que necesita un servidor HTTP                      | Todavía no se pueden compilar servidores de API para Linux                                                                              |
+| El código que usa `std.http` necesita un compilador cruzado de C (zig) para compilar para Linux | `tests/random-check.sh` lo requiere                                                                                                     |
+| Los bloques de prueba no pueden llamar a funciones que acceden a arreglos por índice            | `request_id_is_acceptable` se verifica con la salida de la demo                                                                         |
+| `World` no puede ser parámetro de una función                                                   | La salida se hace solo dentro de `main`                                                                                                 |
+| Un programa que usa `std.http.listen` no se puede compilar como ejecutable                      | Los servidores solo se inician con `zero run`, así que todavía no se pueden empaquetar en una imagen de contenedor                      |
+| Un manejador HTTP no recibe `World`, y su salida estándar se convierte en la respuesta          | zelog todavía no puede escribir una línea de log por solicitud. `examples/server` devuelve la línea de log en el cuerpo de la respuesta |
+| `zero run` no ejecuta `main` cuando `main` llama a `std.http.listen`                            | La salida anterior a `listen`, como un log de arranque, nunca aparece                                                                   |
+| El `zero run` de un servidor se llama a sí mismo con `argv[0]` sin buscar en `PATH`             | `examples/server/run.sh` inicia zero con su ruta absoluta                                                                               |
 
 ## Desarrollo
 
@@ -117,6 +121,7 @@ lefthook install         # Ejecuta los linters antes de cada commit (requiere le
 zero test                # Pruebas de la comprobación de niveles
 ./tests/smoke.sh         # Compara la salida de la demo con la salida esperada
 ./tests/random-check.sh  # Compila para Linux la creación aleatoria de IDs y la reutilización de X-Request-ID, y las ejecuta en Docker (requiere zig y Docker)
+./examples/server/run.sh  # Inicia el servidor de API de ejemplo en 127.0.0.1 (solo macOS)
 ```
 
 ## Licencia
