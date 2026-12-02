@@ -6,7 +6,7 @@ example_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$example_dir/../.." && pwd)"
 
 # 依存パッケージを use できず、シンボリックリンクも RGP006 になるため、毎回コピーして最新の実装を使う
-cp "$repo_root/src/zelog.0" "$repo_root/src/request_id.0" "$example_dir/src/"
+cp "$repo_root/src/zero_structured_log.0" "$repo_root/src/request_id.0" "$example_dir/src/"
 # zero run は argv[0] を execv に渡して自分自身を呼ぶ。execv は PATH を探さないため、名前だけで起動すると
 # "zero listen: No such file or directory" で失敗する。絶対パスで起動して argv[0] も絶対パスにする
 zero_bin="$(command -v zero)"

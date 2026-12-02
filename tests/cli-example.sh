@@ -9,7 +9,7 @@ example_dir="$repo_root/examples/cli"
 if [[ "$(uname -s)" == "Linux" ]]; then
     output="$("$example_dir/run.sh")"
 else
-    cp "$repo_root/src/zelog.0" "$repo_root/src/request_id.0" "$example_dir/src/"
+    cp "$repo_root/src/zero_structured_log.0" "$repo_root/src/request_id.0" "$example_dir/src/"
     (cd "$example_dir" && zero import . > /dev/null && zero build --target linux-musl-x64 --out .zero/cli-example > /dev/null)
     output="$(docker run --rm --platform linux/amd64 -v "$example_dir/.zero:/work:ro" busybox:1.37 /work/cli-example)"
 fi

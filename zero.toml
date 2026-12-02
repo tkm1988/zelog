@@ -1,5 +1,5 @@
 [package]
-name = "zelog"
+name = "zero-structured-log"
 version = "0.1.0"
 license = "MIT"
 

@@ -11,7 +11,7 @@ example_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$example_dir/../.." && pwd)"
 
 # 依存パッケージを use できず、シンボリックリンクも RGP006 になるため、毎回コピーして最新の実装を使う
-cp "$repo_root/src/zelog.0" "$repo_root/src/request_id.0" "$example_dir/src/"
+cp "$repo_root/src/zero_structured_log.0" "$repo_root/src/request_id.0" "$example_dir/src/"
 cd "$example_dir"
 zero import . > /dev/null
 zero run
