@@ -20,11 +20,12 @@ lefthook install  # Runs the linters before each commit
 
 ## Run the tests
 
-| Command                   | What it checks                                                                            | Required |
-| ------------------------- | ----------------------------------------------------------------------------------------- | -------- |
-| `zero test`               | Test blocks in the source files                                                           | Yes      |
-| `./tests/smoke.sh`        | The demo output (`zero run`) matches `tests/expected.txt`                                 | Yes      |
-| `./tests/random-check.sh` | Random ID creation and `X-Request-ID` reuse, built for `linux-musl-x64` and run in Docker | Optional |
+| Command                   | What it checks                                                                                                          | Required              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `zero test`               | Test blocks in the source files                                                                                         | Yes                   |
+| `./tests/smoke.sh`        | The demo output (`zero run`) matches `tests/expected.txt`                                                               | Yes                   |
+| `./tests/random-check.sh` | Random ID creation and `X-Request-ID` reuse, built for `linux-musl-x64` and run in Docker                               | Optional              |
+| `./tests/cli-example.sh`  | `examples/cli` writes JSON Lines with a real time and a UUID v4 job ID. On macOS it builds for Linux and runs in Docker | Optional (CI runs it) |
 
 - If you change the demo output on purpose, update `tests/expected.txt` in the same commit.
 - `./tests/random-check.sh` needs zig and Docker. CI does not run it.

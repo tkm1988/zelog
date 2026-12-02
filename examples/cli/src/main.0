@@ -1,0 +1,43 @@
+use zelog
+use request_id
+
+// zero 0.3.4 は macOS 向けに std.time.wallSeconds と std.crypto.secureRandomU32 を組み込めないため、Linux 向けにだけビルドできる
+const MINIMUM_LEVEL: u32 = 20
+const ITEM_COUNT: i64 = 3
+
+pub fn main(world: World) -> Void raises {
+    var job_id: [36]u8 = [0_u8; 36]
+    let job_id_len: usize = check request_id_new(job_id)
+    let job: Span<u8> = job_id[..job_id_len]
+    var line: [512]u8 = [0_u8; 512]
+
+    var at: usize = check open_job_line(line, log_info(), "job started", job)
+    at = check log_close(line, at)
+    check world.out.write(line[..at])
+
+    var item: i64 = 1
+    while item <= ITEM_COUNT {
+        // MINIMUM_LEVEL が info なので、この debug の行は出力されない
+        if log_enabled(MINIMUM_LEVEL, log_debug()) {
+            at = check open_job_line(line, log_debug(), "item fetched", job)
+            at = check log_close(line, at)
+            check world.out.write(line[..at])
+        }
+        at = check open_job_line(line, log_info(), "item processed", job)
+        at = check log_int(line, at, "item", item)
+        at = check log_close(line, at)
+        check world.out.write(line[..at])
+        item = item + 1
+    }
+
+    at = check open_job_line(line, log_info(), "job done", job)
+    at = check log_int(line, at, "items", ITEM_COUNT)
+    at = check log_close(line, at)
+    check world.out.write(line[..at])
+}
+
+// World を関数の引数にできないため、行の組み立てだけを関数に分け、書き出しは main で行う
+fn open_job_line(line: MutSpan<u8>, level: u32, message: Span<u8>, job: Span<u8>) -> usize raises {
+    let at: usize = check log_open(line, level, std.time.wallSeconds(), message)
+    return check log_str(line, at, "job_id", job)
+}
