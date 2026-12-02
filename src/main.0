@@ -1,4 +1,4 @@
-use zelog
+use zero_structured_log
 use request_id
 
 pub fn main(world: World) -> Void raises {

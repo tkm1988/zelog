@@ -1,4 +1,4 @@
-use zelog
+use zero_structured_log
 use request_id
 
 // zero 0.3.4 は macOS 向けに std.time.wallSeconds を組み込めず、サーバーは macOS でしか動かないため、時刻は 0 で書く

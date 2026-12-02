@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-zelog has no releases yet.
+zero-structured-log has no releases yet.
 Only the latest commit on `main` receives security fixes.
 
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem.
-Report it through [GitHub private vulnerability reporting](https://github.com/tkm1988/zelog/security/advisories/new) instead.
+Report it through [GitHub private vulnerability reporting](https://github.com/tkm1988/zero-structured-log/security/advisories/new) instead.
 
 Please include:
 
@@ -25,6 +25,6 @@ These areas are the most sensitive:
 
 - Request ID randomness in `src/request_id.0`
 - Validation of the incoming `X-Request-ID` header
-- JSON escaping in `src/zelog.0`, which keeps log lines from being forged
+- JSON escaping in `src/zero_structured_log.0`, which keeps log lines from being forged
 
 Problems in zerolang itself, such as its random number source, belong to [vercel-labs/zerolang](https://github.com/vercel-labs/zerolang).

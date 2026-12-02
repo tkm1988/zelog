@@ -1,6 +1,6 @@
-# zelog
+# zero-structured-log
 
-[![CI](https://github.com/tkm1988/zelog/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zelog/actions/workflows/ci.yml)
+[![CI](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm1988/zero-structured-log/actions/workflows/ci.yml)
 
 [English](../README.md) | [日本語](README.ja.md) | 简体中文 | [Español](README.es.md)
 
@@ -9,14 +9,14 @@
 > 日志库和请求 ID 工具可以正常工作，但服务器没有可以输出日志行的地方。
 > 在面向 Linux 的命令行工具等非服务器程序中，现在就可以使用（[examples/cli](../examples/cli)）。
 > 面向 macOS 的构建无法使用时钟和随机数。
-> 一旦 zero 支持，zelog 就会适配服务器。
+> 一旦 zero 支持，zero-structured-log 就会适配服务器。
 > zero 本身也处于实验阶段，不适合用于生产环境。详见 [zero 0.3.4 的限制](#zero-034-的限制)。
 
 面向 [zerolang](https://github.com/vercel-labs/zerolang) 的结构化日志库，并附带请求 ID 工具。
 每行输出一个 JSON 对象（JSON Lines），可以包含多个字段和时间戳。
 
 标准库的 `std.log` 每行只能写入一个键和值。
-使用 zelog，可以把请求 ID、状态码、耗时等信息写在同一行中。
+使用 zero-structured-log，可以把请求 ID、状态码、耗时等信息写在同一行中。
 
 ## 输出示例
 
@@ -27,10 +27,10 @@
 
 ## 用法
 
-将 `src/zelog.0` 复制到你的包的 `src/` 目录中，然后用 `use zelog` 导入。
+将 `src/zero_structured_log.0` 复制到你的包的 `src/` 目录中，然后用 `use zero_structured_log` 导入。
 
 ```zero
-use zelog
+use zero_structured_log
 
 pub fn main(world: World) -> Void raises {
     var storage: [512]u8 = [0_u8; 512]
@@ -63,7 +63,7 @@ pub fn main(world: World) -> Void raises {
 它不依赖日志库，因此可以只复制需要的文件。
 
 ```zero
-use zelog
+use zero_structured_log
 use request_id
 
 var id_storage: [36]u8 = [0_u8; 36]
@@ -81,30 +81,30 @@ at = check log_str(storage, at, "request_id", id_storage[..id_len])
 | `request_id_is_acceptable(value)`           | 如果该值可以沿用，返回 `true`                            |
 | `request_id_header_max()`                   | 可沿用的最大长度（200）                                  |
 
-- zelog 没有使用标准库的 `std.crypto.randomId32`，因为它只有 32 位。只有 32 位时，大约生成 7.7 万个 ID 后，冲突概率就会达到 50%。
+- zero-structured-log 没有使用标准库的 `std.crypto.randomId32`，因为它只有 32 位。只有 32 位时，大约生成 7.7 万个 ID 后，冲突概率就会达到 50%。
 - 随机数由 zero 运行时从 `/dev/urandom` 读取。
   - 读取失败时会返回 0。如果 4 个值都是 0，`request_id_new` 会抛出错误。
   - 在 Windows 上，随机数不具备密码学安全性。运行时只是混合了高精度计时器的值。
 
 ### 沿用 X-Request-ID
 
-zelog 会直接沿用上游负载均衡器或其他服务设置的 ID。
+zero-structured-log 会直接沿用上游负载均衡器或其他服务设置的 ID。
 
 ```zero
 var id_storage: [200]u8 = [0_u8; 200]
 let id_len: usize = check request_id_resolve(request, id_storage)
 ```
 
-zelog 接受符合以下条件的值。其他值会被丢弃，并生成新的 ID。
+zero-structured-log 接受符合以下条件的值。其他值会被丢弃，并生成新的 ID。
 
 - 长度：1 到 200 个字符
 - 字符：ASCII 字母、数字，以及 `+` `/` `=` `-` `_` `@`
   - 这是 [Heroku](https://devcenter.heroku.com/articles/http-request-id) 和 [Rails](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/middleware/request_id.rb) 所接受字符的并集。
-- 与 Rails 不同，zelog 不会删除非法字符。因为删除后，不同的 ID 可能会变成相同的值。
+- 与 Rails 不同，zero-structured-log 不会删除非法字符。因为删除后，不同的 ID 可能会变成相同的值。
 
 ## zero 0.3.4 的限制
 
-| 限制                                                                         | zelog 的应对方式                                                       |
+| 限制                                                                         | zero-structured-log 的应对方式                                         |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `use` 无法导入依赖包中的模块                                                 | 将文件复制到你的包中使用                                               |
 | 同一个包内的模块在导入时没有命名空间                                         | 公开的名称带有 `log_` 前缀                                             |

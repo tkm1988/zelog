@@ -1,4 +1,4 @@
-use zelog
+use zero_structured_log
 use request_id
 
 // zero 0.3.4 は macOS 向けに std.time.wallSeconds と std.crypto.secureRandomU32 を組み込めないため、Linux 向けにだけビルドできる

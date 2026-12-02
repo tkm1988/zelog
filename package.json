@@ -1,7 +1,7 @@
 {
-  "name": "zelog-dev-tools",
+  "name": "zero-structured-log-dev-tools",
   "private": true,
-  "description": "Linters run by lefthook. zelog itself has no Node.js dependency.",
+  "description": "Linters run by lefthook. zero-structured-log itself has no Node.js dependency.",
   "license": "MIT",
   "devDependencies": {
     "@cspell/dict-es-es": "3.0.9",

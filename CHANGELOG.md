@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the project from zelog to zero-structured-log to avoid confusion with an existing product name.
+  - Copy `src/zero_structured_log.0` instead of `src/zelog.0`, and import it with `use zero_structured_log` instead of `use zelog`.
+
 ### Added
 
-- Sample API server in `examples/server` that uses zelog and `X-Request-ID` inside an HTTP handler.
+- Sample API server in `examples/server` that uses the logger and `X-Request-ID` inside an HTTP handler.
   - It runs only on macOS with `zero run`, and returns the log line in the response body because a handler cannot write output.
 - Sample CLI in `examples/cli` that writes job logs with a real time and a UUID v4 job ID.
   - It runs only on Linux. `tests/cli-example.sh` checks its output in CI.
-- A caution at the top of the README that zelog cannot write logs from an HTTP server yet.
+- A caution at the top of the README that the logger cannot write logs from an HTTP server yet.
 - More zero 0.3.4 limitations in the README, found while building the sample server.
 
 ## [0.1.0] - 2026-12-01
@@ -37,5 +42,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security policy in `SECURITY.md`.
 - CI that runs the tests and the same linters as the pre-commit hook.
 
-[unreleased]: https://github.com/tkm1988/zelog/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/tkm1988/zelog/releases/tag/v0.1.0
+[unreleased]: https://github.com/tkm1988/zero-structured-log/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tkm1988/zero-structured-log/releases/tag/v0.1.0
