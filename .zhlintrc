@@ -2,5 +2,12 @@
   "preset": "default",
   "rules": {
     "halfwidthPunctuation": ""
-  }
+  },
+  "caseIgnores": [
+    "[!NOTE]",
+    "[!TIP]",
+    "[!IMPORTANT]",
+    "[!WARNING]",
+    "[!CAUTION]"
+  ]
 }

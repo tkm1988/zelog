@@ -4,6 +4,14 @@
 
 [English](../README.md) | 日本語 | [简体中文](README.zh-CN.md) | [Español](README.es.md)
 
+> [!CAUTION]
+> zero 0.3.4 の制約により、HTTP サーバーからはまだログを出力できません。
+> ロガーとリクエスト ID の部品は動きますが、サーバーにはログ行の出力先がありません。
+> Linux 向けのコマンドラインツールなど、サーバー以外のプログラムでは今でも使えます（[examples/cli](../examples/cli)）。
+> macOS 向けのビルドでは、時刻と乱数を使えません。
+> zero で可能になり次第、サーバーにも対応します。
+> zero 自体も実験段階で、本番での利用には向きません。詳しくは [zero 0.3.4 での制約](#zero-034-での制約) を参照してください。
+
 [zerolang](https://github.com/vercel-labs/zerolang) 向けの構造化ロガーと、リクエスト ID の部品です。
 1 行 1 JSON（JSON Lines）で、複数のフィールドとタイムスタンプを持つログを書けます。
 
@@ -122,6 +130,8 @@ zero test                # レベル判定のテスト
 ./tests/smoke.sh         # デモの出力を期待値と比べる
 ./tests/random-check.sh  # 乱数での生成と引き継ぎを Linux 向けにビルドし、Docker で確かめる（zig と Docker が必要）
 ./examples/server/run.sh  # サンプルの API サーバーを 127.0.0.1 で起動する（macOS のみ）
+./examples/cli/run.sh     # ジョブのログを書くサンプルの CLI を動かす（Linux のみ）
+./tests/cli-example.sh    # サンプルの CLI の出力を確かめる（macOS では Linux 向けにビルドし、Docker で動かす。zig と Docker が必要）
 ```
 
 ## ライセンス

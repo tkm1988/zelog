@@ -4,6 +4,14 @@
 
 [English](../README.md) | [日本語](README.ja.md) | 简体中文 | [Español](README.es.md)
 
+> [!CAUTION]
+> 由于 zero 0.3.4 的限制，目前还无法从 HTTP 服务器输出日志。
+> 日志库和请求 ID 工具可以正常工作，但服务器没有可以输出日志行的地方。
+> 在面向 Linux 的命令行工具等非服务器程序中，现在就可以使用（[examples/cli](../examples/cli)）。
+> 面向 macOS 的构建无法使用时钟和随机数。
+> 一旦 zero 支持，zelog 就会适配服务器。
+> zero 本身也处于实验阶段，不适合用于生产环境。详见 [zero 0.3.4 的限制](#zero-034-的限制)。
+
 面向 [zerolang](https://github.com/vercel-labs/zerolang) 的结构化日志库，并附带请求 ID 工具。
 每行输出一个 JSON 对象（JSON Lines），可以包含多个字段和时间戳。
 
@@ -122,6 +130,8 @@ zero test                # 日志级别判断的测试
 ./tests/smoke.sh         # 将演示程序的输出与预期结果比较
 ./tests/random-check.sh  # 为 Linux 构建随机 ID 生成和 X-Request-ID 沿用，并在 Docker 中运行（需要 zig 和 Docker）
 ./examples/server/run.sh  # 在 127.0.0.1 上启动示例 API 服务器（仅限 macOS）
+./examples/cli/run.sh     # 运行写入作业日志的示例 CLI（仅限 Linux）
+./tests/cli-example.sh    # 检查示例 CLI 的输出（在 macOS 上为 Linux 构建并在 Docker 中运行，需要 zig 和 Docker）
 ```
 
 ## 许可证

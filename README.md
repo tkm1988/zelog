@@ -4,6 +4,14 @@
 
 English | [日本語](docs/README.ja.md) | [简体中文](docs/README.zh-CN.md) | [Español](docs/README.es.md)
 
+> [!CAUTION]
+> zelog cannot write logs from an HTTP server yet, because of limitations in zero 0.3.4.
+> The logger and request ID helpers work, but a server has no place to write the log lines.
+> zelog works today in programs other than servers, such as command-line tools for Linux ([examples/cli](examples/cli)).
+> Builds for macOS cannot use the clock or random numbers.
+> zelog will add server support when zero makes it possible.
+> zero itself is experimental and not ready for production. See [Limitations in zero 0.3.4](#limitations-in-zero-034).
+
 A structured logger and request ID helpers for [zerolang](https://github.com/vercel-labs/zerolang).
 It writes one JSON object per line (JSON Lines), with any number of fields and a timestamp.
 
@@ -122,6 +130,8 @@ zero test                # Tests for level checks
 ./tests/smoke.sh         # Compares the demo output with the expected output
 ./tests/random-check.sh  # Builds random ID creation and X-Request-ID reuse for Linux and runs them in Docker (needs zig and Docker)
 ./examples/server/run.sh  # Starts the sample API server on 127.0.0.1 (macOS only)
+./examples/cli/run.sh     # Runs the sample CLI that writes job logs (Linux only)
+./tests/cli-example.sh    # Checks the sample CLI output (on macOS, builds for Linux and runs it in Docker; needs zig and Docker)
 ```
 
 ## License
