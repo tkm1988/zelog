@@ -1,0 +1,42 @@
+use zelog
+use request_id
+
+// zero 0.3.4 は macOS 向けに std.time.wallSeconds を組み込めず、サーバーは macOS でしか動かないため、時刻は 0 で書く
+const UNKNOWN_TIME: i64 = 0
+
+// 起動時のログは書かない。zero run は main を実行せずにサーバーを起動するため、listen の前に書いても出力されない
+pub fn main(world: World) -> Void raises {
+    check std.http.listen(world)
+}
+
+// ハンドラーは World を受け取れないので、ログ行は標準出力ではなくレスポンス本文に入れて見せる
+fn handle(request: Span<u8>, response: MutSpan<u8>) -> Maybe<Span<u8>> {
+    if std.http.requestIsGet(request, "/ping") {
+        return std.http.writeJsonOk(response, "{\"message\":\"pong\"}")
+    }
+    if std.http.requestIsGet(request, "/log") {
+        var line: [512]u8 = [0_u8; 512]
+        let len: usize = rescue request_log_line(request, line) err 0_usize
+        if len == 0 {
+            return std.http.writeJsonError(response, 500, "log_buffer_full")
+        }
+        // log_close が付ける JSON Lines の改行は、レスポンス本文には要らない
+        return std.http.writeJsonOk(response, line[..len - 1])
+    }
+    return std.http.writeJsonError(response, 404, "not_found")
+}
+
+// request_id_new は macOS 向けにビルドできないため、引き継げる X-Request-ID がなければ "none" と書く
+fn request_log_line(request: Span<u8>, line: MutSpan<u8>) -> usize raises {
+    var id: [200]u8 = [0_u8; 200]
+    let id_len: usize = check request_id_from_request(request, id)
+    var at: usize = check log_open(line, log_info(), UNKNOWN_TIME, "request done")
+    if id_len > 0 {
+        at = check log_str(line, at, "request_id", id[..id_len])
+    } else {
+        at = check log_str(line, at, "request_id", "none")
+    }
+    at = check log_str(line, at, "path", "/log")
+    at = check log_int(line, at, "status", 200)
+    return check log_close(line, at)
+}

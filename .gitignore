@@ -3,3 +3,7 @@
 tests/random-check/src/request_id.0
 tests/random-check/zero.graph
 node_modules/
+# examples/server/run.sh が src/ から毎回コピーして作る
+examples/server/src/zelog.0
+examples/server/src/request_id.0
+examples/server/zero.graph
